@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Design tokens — true-black gallery, max drama
+ * ------------------------------------------------------------------ */
+:root {
+  --paper: #000000; /* ground */
+  --paper-2: #141414; /* lifted surface / image placeholder */
+  --ink: #f1f0eb; /* primary text (warm off-white) */
+  --ink-soft: rgba(241, 240, 235, 0.66);
+  --muted: rgba(241, 240, 235, 0.46);
+  --line: rgba(255, 255, 255, 0.14);
+
+  /* PPDS accents — held in reserve, used sparingly */
+  --oxblood: #680300;
+  --marigold: #e38227;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-oxblood: var(--oxblood);
+  --color-marigold: var(--marigold);
+
+  --font-sans: var(--font-instrument), "Avenir Next", Helvetica, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+/* The home (infinite grid) route owns the viewport and must not scroll. */
+body[data-route="grid"] {
+  overflow: hidden;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.12s !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Infinite grid (imperative tiles)
+ * ------------------------------------------------------------------ */
+.ig-root {
+  opacity: 0;
+  animation: ig-fade-in 0.9s var(--ease-out-soft) forwards;
+}
+
+@keyframes ig-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.ig-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ig-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.ig-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: inherit;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ig-tile img {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--paper-2);
+  opacity: 0;
+  transform: scale(1.02);
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 0.55s var(--ease-out-soft),
+    filter 0.55s var(--ease-out-soft);
+}
+
+.ig-tile img.is-loaded {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: hover) {
+  /* Tiles stay at full brightness; the hovered one lifts subtly. */
+  .ig-canvas .ig-tile:hover img {
+    transform: scale(1.04);
+  }
+  .ig-canvas.is-dragging .ig-tile:hover img {
+    transform: scale(1);
+  }
+}
+
+.ig-tile:focus-visible {
+  outline: none;
+}
+.ig-tile:focus-visible img {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
+}
+
+/* Edge vignette — the field melts into the black; kept gentle (~50%). */
+.ig-vignette {
+  opacity: 0.5;
+  background:
+    linear-gradient(to bottom, var(--paper) 0, transparent 110px),
+    linear-gradient(to right, var(--paper), transparent 9% 91%, var(--paper)),
+    linear-gradient(to bottom, transparent 80%, var(--paper));
+}
